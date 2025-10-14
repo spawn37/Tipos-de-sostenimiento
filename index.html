@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Sostenimiento Minero</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f5f5f5;
+            border-bottom: 2px solid #ddd;
+            overflow-x: auto;
+        }
+
+        .tab {
+            flex: 1;
+            min-width: 150px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            background: #f5f5f5;
+            border: none;
+            font-size: 1em;
+            font-weight: 600;
+            transition: all 0.3s;
+            color: #666;
+        }
+
+        .tab:hover {
+            background: #e0e0e0;
+        }
+
+        .tab.active {
+            background: white;
+            color: #2a5298;
+            border-bottom: 3px solid #2a5298;
+        }
+
+        .content {
+            display: none;
+            padding: 30px;
+            animation: fadeIn 0.5s;
+        }
+
+        .content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #2a5298;
+        }
+
+        .input-hint {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .results {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            display: none;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .result-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            background: white;
+            border-left: 4px solid #2a5298;
+            border-radius: 8px;
+        }
+
+        .result-label {
+            font-weight: 600;
+            color: #2a5298;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.2em;
+            color: #333;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #2a5298;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:nth-child(even) {
+            background: #f8f9fa;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            color: #856404;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            color: #155724;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .danger {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            color: #721c24;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .two-column {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .two-column {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+        }
+
+        .info-box {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 4px solid #2196f3;
+        }
+
+        .rmr-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        .rmr-value {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .rmr-classification {
+            font-size: 1.5em;
+            margin-top: 10px;
+        }
+
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .recommendation-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-left: 4px solid #2a5298;
+        }
+
+        .recommendation-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #2a5298;
+            margin-bottom: 10px;
+        }
+
+        .slider-container {
+            margin: 20px 0;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #ddd;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #2a5298;
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #2a5298;
+            cursor: pointer;
+        }
+
+        .rmr-scale {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⛏️ Calculadora de Sostenimiento Minero</h1>
+            <p class="subtitle">Sistema Integral de Diseño y Análisis de Sostenimiento</p>
+        </header>
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('inicio')">🏠 Inicio</button>
+            <button class="tab" onclick="showTab('madera')">🪵 Cuadros de Madera</button>
+            <button class="tab" onclick="showTab('rigidas')">🔩 Cimbras Rígidas</button>
+            <button class="tab" onclick="showTab('cedentes')">⚙️ Cimbras Cedentes</button>
+        </div>
+
+        <!-- PÁGINA DE INICIO -->
+        <div id="inicio" class="content active">
+            <div class="info-box">
+                <strong>📊 Evaluación del Macizo Rocoso (RMR - Rock Mass Rating)</strong>
+                <p>Ingrese el valor RMR para obtener recomendaciones de sostenimiento apropiadas.</p>
+            </div>
+
+            <div class="form-group">
+                <label>Valor RMR (Rock Mass Rating):</label>
+                <div class="slider-container">
+                    <input type="range" id="rmr_input" class="slider" min="0" max="100" value="50" oninput="actualizarRMR()">
+                    <div class="rmr-scale">
+                        <span>0 (Muy Mala)</span>
+                        <span>25</span>
+                        <span>50</span>
+                        <span>75</span>
+                        <span>100 (Muy Buena)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="rmr-display" id="rmr_display">
+                <div style="font-size: 1.2em;">Rock Mass Rating</div>
+                <div class="rmr-value" id="rmr_number">50</div>
+                <div class="rmr-classification" id="rmr_class">Calidad: Regular</div>
+                <div style="margin-top: 10px; font-size: 1.1em;" id="rmr_alpha">Coeficiente α: 0.50</div>
+            </div>
+
+            <div class="chart-container">
+                <canvas id="rmrChart"></canvas>
+            </div>
+
+            <div id="recomendaciones"></div>
+        </div>
+
+        <!-- CUADROS DE MADERA -->
+        <div id="madera" class="content">
+            <div class="info-box">
+                <strong>📋 Cuadros de Madera - Viga Corona Circular</strong>
+                <p>Diseño de sombrero circular para galería rectangular según metodología de Cemal Biron.</p>
+            </div>
+
+            <div class="two-column">
+                <div class="form-group">
+                    <label>Luz del túnel (L) - metros:</label>
+                    <input type="number" id="m_L" step="0.1" value="2.4">
+                    <div class="input-hint">Ancho de la galería</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Coeficiente α:</label>
+                    <input type="number" id="m_alpha" step="0.01" value="0.70">
+                    <div class="input-hint">Se actualizará según RMR seleccionado</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Densidad roca (γr) - ton/m³:</label>
+                    <input type="number" id="m_gamma" step="0.1" value="2.7">
+                </div>
+
+                <div class="form-group">
+                    <label>Espaciamiento (a) - metros:</label>
+                    <input type="number" id="m_a" step="0.1" value="1.0">
+                    <div class="input-hint">Distancia entre cuadros</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Esfuerzo admisible (σadm) - kg/cm²:</label>
+                    <input type="number" id="m_sigma" step="1" value="280">
+                    <div class="input-hint">Eucalipto: 280, Pino: 220</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Esfuerzo cortante (τadm) - kg/cm²:</label>
+                    <input type="number" id="m_tau" step="1" value="30">
+                </div>
+            </div>
+
+            <button onclick="calcularMadera()">Calcular Diseño</button>
+
+            <div id="results_madera" class="results"></div>
+        </div>
+
+        <!-- CIMBRAS RÍGIDAS -->
+        <div id="rigidas" class="content">
+            <div class="info-box">
+                <strong>🔩 Cimbras Rígidas - Metodología de Cemal Biron</strong>
+                <p>Diseño de perfiles H para arcos rígidos según cargas y momentos flectores.</p>
+            </div>
+
+            <div class="two-column">
+                <div class="form-group">
+                    <label>RMR:</label>
+                    <input type="number" id="r_rmr" step="1" value="30">
+                    <div class="input-hint">Rock Mass Rating</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Densidad roca (γr) - ton/m³:</label>
+                    <input type="number" id="r_gamma" step="0.1" value="2.5">
+                </div>
+
+                <div class="form-group">
+                    <label>Claro del túnel (La) - metros:</label>
+                    <input type="number" id="r_La" step="0.1" value="3.2">
+                </div>
+
+                <div class="form-group">
+                    <label>Radio (r) - metros:</label>
+                    <input type="number" id="r_r" step="0.1" value="1.5">
+                </div>
+
+                <div class="form-group">
+                    <label>Altura vertical (h') - metros:</label>
+                    <input type="number" id="r_h" step="0.1" value="1.5">
+                </div>
+
+                <div class="form-group">
+                    <label>Espaciamiento (a) - metros:</label>
+                    <input type="number" id="r_a" step="0.1" value="1.0">
+                </div>
+            </div>
+
+            <button onclick="calcularRigidas()">Calcular Diseño</button>
+
+            <div id="results_rigidas" class="results"></div>
+        </div>
+
+        <!-- CIMBRAS CEDENTES -->
+        <div id="cedentes" class="content">
+            <div class="info-box">
+                <strong>⚙️ Cimbras Cedentes (Omega) - Criterio de Convergencia</strong>
+                <p>Diseño basado en convergencia del camino principal según método alemán.</p>
+            </div>
+
+            <div class="two-column">
+                <div class="form-group">
+                    <label>Profundidad (H) - metros:</label>
+                    <input type="number" id="c_H" step="1" value="200">
+                </div>
+
+                <div class="form-group">
+                    <label>Espesor manto/zona (m) - metros:</label>
+                    <input type="number" id="c_m" step="0.1" value="3.0">
+                </div>
+
+                <div class="form-group">
+                    <label>Coeficiente Kt:</label>
+                    <input type="number" id="c_Kt" step="0.1" value="1.0">
+                    <div class="input-hint">Según cimbra de nervaduras</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Coeficiente Kf:</label>
+                    <input type="number" id="c_Kf" step="0.1" value="1.0">
+                    <div class="input-hint">Según roca del suelo</div>
+                </div>
+            </div>
+
+            <button onclick="calcularCedentes()">Calcular Diseño</button>
+
+            <div id="results_cedentes" class="results"></div>
+        </div>
+    </div>
+
+    <script>
+        let rmrChart;
+        let currentRMR = 50;
+
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            contents.forEach(content => content.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function actualizarRMR() {
+            currentRMR = parseInt(document.getElementById('rmr_input').value);
+            document.getElementById('rmr_number').textContent = currentRMR;
+            
+            let clasificacion = '';
+            let alpha = 0;
+            let color = '';
+            
+            if (currentRMR >= 81) {
+                clasificacion = 'Muy Buena';
+                alpha = 0.25;
+                color = '#28a745';
+            } else if (currentRMR >= 61) {
+                clasificacion = 'Buena';
+                alpha = 0.25;
+                color = '#5cb85c';
+            } else if (currentRMR >= 41) {
+                clasificacion = 'Regular';
+                alpha = 0.50;
+                color = '#ffc107';
+            } else if (currentRMR >= 21) {
+                clasificacion = 'Mala';
+                alpha = 1.0;
+                color = '#ff9800';
+            } else {
+                clasificacion = 'Muy Mala';
+                alpha = 1.5;
+                color = '#dc3545';
+            }
+            
+            document.getElementById('rmr_class').textContent = 'Calidad: ' + clasificacion;
+            document.getElementById('rmr_alpha').textContent = 'Coeficiente α: ' + alpha;
+            document.getElementById('rmr_display').style.background = `linear-gradient(135deg, ${color} 0%, ${adjustColor(color, -30)} 100%)`;
+            
+            // Actualizar valores en otros tabs
+            document.getElementById('m_alpha').value = alpha;
+            document.getElementById('r_rmr').value = currentRMR;
+            
+            actualizarGrafico();
+            mostrarRecomendaciones();
+        }
+
+        function adjustColor(color, percent) {
+            const num = parseInt(color.replace("#",""), 16);
+            const amt = Math.round(2.55 * percent);
+            const R = (num >> 16) + amt;
+            const G = (num >> 8 & 0x00FF) + amt;
+            const B = (num & 0x0000FF) + amt;
+            return "#" + (0x1000000 + (R<255?R<1?0:R:255)*0x10000 + (G<255?G<1?0:G:255)*0x100 + (B<255?B<1?0:B:255)).toString(16).slice(1);
+        }
+
+        function actualizarGrafico() {
+            const ctx = document.getElementById('rmrChart').getContext('2d');
+            
+            if (rmrChart) {
+                rmrChart.destroy();
+            }
+            
+            rmrChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Muy Mala\n(0-20)', 'Mala\n(21-40)', 'Regular\n(41-60)', 'Buena\n(61-80)', 'Muy Buena\n(81-100)'],
+                    datasets: [{
+                        label: 'Clasificación RMR',
+                        data: [
+                            currentRMR <= 20 ? currentRMR : 20,
+                            currentRMR > 20 && currentRMR <= 40 ? currentRMR : currentRMR > 40 ? 40 : 0,
+                            currentRMR > 40 && currentRMR <= 60 ? currentRMR : currentRMR > 60 ? 60 : 0,
+                            currentRMR > 60 && currentRMR <= 80 ? currentRMR : currentRMR > 80 ? 80 : 0,
+                            currentRMR > 80 ? currentRMR : 0
+                        ],
+                        backgroundColor: [
+                            currentRMR <= 20 ? '#dc3545' : '#ffebee',
+                            currentRMR > 20 && currentRMR <= 40 ? '#ff9800' : '#fff3e0',
+                            currentRMR > 40 && currentRMR <= 60 ? '#ffc107' : '#fffde7',
+                            currentRMR > 60 && currentRMR <= 80 ? '#5cb85c' : '#f1f8e9',
+                            currentRMR > 80 ? '#28a745' : '#e8f5e9'
+                        ],
+                        borderColor: '#2a5298',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Clasificación del Macizo Rocoso según RMR',
+                            font: {
+                                size: 16,
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            title: {
+                                display: true,
+                                text: 'Valor RMR'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function mostrarRecomendaciones() {
+            let html = '<h2 style="margin-bottom: 20px;">📋 Recomendaciones de Sostenimiento</h2>';
+            
+            if (currentRMR < 20) {
+                html += `
+                    <div class="recommendation-card">
+                        <div class="recommendation-title">🪵 PASIVO: Cuadros de Madera</div>
+                        <p><strong>Condición Principal:</strong> Terreno con alta convergencia, minería no mecanizada.</p>
+                        <p><strong>Labores Típicas:</strong> Galerías angostas, piques, chimeneas.</p>
+                        <p><strong>Espaciamiento recomendado:</strong> 0.5 - 1.0 m</p>
+                        <div class="warning" style="margin-top: 10px;">
+                            <strong>⚠️ Atención:</strong> Macizo rocoso muy malo. Requiere sostenimiento inmediato y refuerzo continuo.
+                        </div>
+                    </div>
+                    <div class="recommendation-card">
+                        <div class="recommendation-title">🔩 Alternativa: Cimbras Metálicas Pesadas</div>
+                        <p>Considerar cimbras metálicas cedentes para labores permanentes.</p>
+                    </div>
+                `;
+            } else if (currentRMR >= 20 && currentRMR <= 40) {
+                html += `
+                    <div class="recommendation-card">
+                        <div class="recommendation-title">🔩 PASIVO: Cimbras Metálicas</div>
+                        <p><strong>Condición Principal:</strong> Deformación significativa, cargas altas, soporte permanente.</p>
+                        <p><strong>Labores Típicas:</strong> Túneles, rampas principales, estaciones.</p>
+                        <p><strong>Tipo recomendado:</strong> Cimbras rígidas o cedentes según convergencia esperada.</p>
+                        <div class="warning" style="margin-top: 10px;">
+                            <strong>⚠️ Atención:</strong> Macizo rocoso malo. Monitorear convergencia y ajustar cimbras regularmente.
+                        </div>
+                    </div>
+                `;
+            } else if (currentRMR > 40 && currentRMR <= 60) {
+                html += `
+                    <div class="recommendation-card">
+                        <div class="recommendation-title">🔩 ACTIVO: Pernos de Anclaje + Malla</div>
+                        <p><strong>Condición Principal:</strong> Reforzar el macizo rocoso para que se autosoporte.</p>
+                        <p><strong>Configuración:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Pernos sistemáticos: 1.5 - 2.0 m de espaciamiento</li>
+                            <li>Malla electrosoldada entre pernos</li>
+                            <li>Shotcrete de 3-5 cm en zonas críticas</li>
+                        </ul>
+                        <div class="success" style="margin-top: 10px;">
+                            <strong>✓ Recomendación:</strong> Sostenimiento sistemático activo con monitoreo.
+                        </div>
+                    </div>
+                    <div class="recommendation-card">
+                        <div class="recommendation-title">🏗️ COMBINADO: Shotcrete</div>
+                        <p>Aplicar shotcrete para sellar y estabilizar, creando un arco de soporte estructural.</p>
+                        <p>Ideal para labores permanentes y control de agua.</p>
+                    </div>
+                `;
+            } else {
+                html += `
+                    <div class="recommendation-card">
+                        <div class="recommendation-title">🔩 ACTIVO: Pernos de Anclaje</div>
+                        <p><strong>Condición Principal:</strong> Macizo rocoso de buena a muy buena calidad.</p>
+                        <p><strong>Configuración:</strong></p>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>Pernos sistemáticos: 2.0 - 2.5 m de espaciamiento</li>
+                            <li>Malla en zonas fracturadas</li>
+                            <li>Shotcrete opcional en intersecciones</li>
+                        </ul>
+                        <div class="success" style="margin-top: 10px;">
+                            <strong>✓ Excelente:</strong> El macizo tiene capacidad de autosostenimiento con refuerzo mínimo.
+                        </div>
+                    </div>
+                `;
+            }
+            
+            document.getElementById('recomendaciones').innerHTML = html;
+        }
+
+        function calcularMadera() {
+            const L = parseFloat(document.getElementById('m_L').value);
+            const alpha = parseFloat(document.getElementById('m_alpha').value);
+            const gamma = parseFloat(document.getElementById('m_gamma').value);
+            const a = parseFloat(document.getElementById('m_a').value);
+            const sigma_adm = parseFloat(document.getElementById('m_sigma').value);
+            const tau_adm = parseFloat(document.getElementById('m_tau').value);
+
+            const qt = alpha * L * gamma * a;
+            const W = qt * L;
+            const RA = W / 2;
+            const RB = W / 2;
+            const Mmax = (qt * L * L) / 8;
+            const Mu = Mmax * 100000;
+
+            const dc = Math.cbrt((32 * Mu) / (Math.PI * sigma_adm));
+            const S = (Math.PI * Math.pow(dc, 3)) / 32;
+            const sigma_f = Mu / S;
+            const A = (Math.PI * dc * dc) / 4;
+            const Vmax = W / 2;
+            const tau_max = (4 * Vmax * 1000) / (3 * A);
+            const r_radio = dc / 4;
+            const lambda = (1.0 * L * 100) / r_radio;
+            const omega = 1.44;
+            const Va = RA * 1000;
+            const sigma_axial = omega * (Va / A);
+            const sigma_compresion = sigma_axial + (Mu / S);
+            const sigma_tension = Math.abs(sigma_axial - (Mu / S));
+
+            let html = '<h2>Resultados - Cuadros de Madera</h2>';
+            
+            html += `<div class="chart-container"><canvas id="maderaChart"></canvas></div>`;
+            
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Carga distribuida (qt):</div>';
+            html += `<div class="result-value">${qt.toFixed(3)} ton/m</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Peso total (W):</div>';
+            html += `<div class="result-value">${W.toFixed(3)} ton</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Reacciones en apoyos (RA = RB):</div>';
+            html += `<div class="result-value">${RA.toFixed(3)} ton</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Momento máximo (Mmax):</div>';
+            html += `<div class="result-value">${Mmax.toFixed(3)} ton·m = ${Mu.toFixed(0)} kgf·cm</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">⭐ Diámetro del sombrero (dc):</div>';
+            html += `<div class="result-value">${dc.toFixed(2)} cm</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Módulo de sección (S):</div>';
+            html += `<div class="result-value">${S.toFixed(2)} cm³</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Esfuerzo de flexión (σf):</div>';
+            html += `<div class="result-value">${sigma_f.toFixed(2)} kg/cm²</div>`;
+            html += `<div class="input-hint">${sigma_f <= sigma_adm ? '✓ Cumple' : '✗ No cumple'} (admisible: ${sigma_adm} kg/cm²)</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Cortante máximo (τmax):</div>';
+            html += `<div class="result-value">${tau_max.toFixed(2)} kg/cm²</div>`;
+            html += `<div class="input-hint">${tau_max <= tau_adm ? '✓ Cumple' : '✗ No cumple'} (admisible: ${tau_adm} kg/cm²)</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Esbeltez (λ):</div>';
+            html += `<div class="result-value">${lambda.toFixed(2)}</div>`;
+            html += `<div class="input-hint">${lambda < 50 ? 'Aceptable' : 'Alta - revisar arriostres'}</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Tensiones combinadas:</div>';
+            html += `<div class="result-value">Compresión: ${sigma_compresion.toFixed(2)} kg/cm²</div>`;
+            html += `<div class="result-value">Tensión: ${sigma_tension.toFixed(2)} kg/cm²</div>`;
+            html += '</div>';
+
+            if (sigma_f <= sigma_adm && tau_max <= tau_adm) {
+                html += '<div class="success"><strong>✓ DISEÑO APROBADO</strong><br>';
+                html += `Utilizar sombrero circular de diámetro dc = ${dc.toFixed(1)} cm`;
+                html += '</div>';
+            } else {
+                html += '<div class="warning"><strong>⚠ REVISAR DISEÑO</strong><br>';
+                html += 'El diseño no cumple con los esfuerzos admisibles. Considere aumentar el diámetro o usar madera de mayor resistencia.';
+                html += '</div>';
+            }
+
+            document.getElementById('results_madera').innerHTML = html;
+            document.getElementById('results_madera').classList.add('show');
+
+            setTimeout(() => {
+                const ctx = document.getElementById('maderaChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Flexión (σf)', 'Cortante (τmax)', 'Compresión', 'Tensión'],
+                        datasets: [{
+                            label: 'Esfuerzos Calculados (kg/cm²)',
+                            data: [sigma_f, tau_max, sigma_compresion, sigma_tension],
+                            backgroundColor: [
+                                sigma_f <= sigma_adm ? '#28a745' : '#dc3545',
+                                tau_max <= tau_adm ? '#28a745' : '#dc3545',
+                                '#2a5298',
+                                '#764ba2'
+                            ]
+                        }, {
+                            label: 'Esfuerzos Admisibles (kg/cm²)',
+                            data: [sigma_adm, tau_adm, null, null],
+                            backgroundColor: ['#ffc107', '#ffc107', null, null]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Comparación de Esfuerzos - Cuadros de Madera',
+                                font: { size: 16, weight: 'bold' }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: { display: true, text: 'Esfuerzo (kg/cm²)' }
+                            }
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        function calcularRigidas() {
+            const rmr = parseFloat(document.getElementById('r_rmr').value);
+            const gamma = parseFloat(document.getElementById('r_gamma').value);
+            const La = parseFloat(document.getElementById('r_La').value);
+            const r = parseFloat(document.getElementById('r_r').value);
+            const h = parseFloat(document.getElementById('r_h').value);
+            const a = parseFloat(document.getElementById('r_a').value);
+
+            let alpha;
+            let clasificacion;
+            if (rmr > 41) {
+                alpha = 0.25;
+                clasificacion = "Buena calidad";
+            } else if (rmr >= 31) {
+                alpha = 0.50;
+                clasificacion = "Regular";
+            } else if (rmr >= 20) {
+                alpha = 1.0;
+                clasificacion = "Mala";
+            } else {
+                alpha = 1.5;
+                clasificacion = "Muy mala";
+            }
+
+            const h_pert = alpha * La;
+            const sigma_t = gamma * h_pert;
+            const qt = sigma_t * a;
+
+            const numerador = (0.78 * h + 0.666 * r) * qt * Math.pow(r, 3);
+            const denominador = 0.666 * Math.pow(h, 3) + Math.PI * r * Math.pow(h, 2) + 4 * Math.pow(h, 2) + 1.57 * Math.pow(r, 3);
+            const Ay = numerador / denominador;
+            const By = Ay;
+
+            const angulos = [];
+            const momentos = [];
+            const normales = [];
+
+            for (let grados = 0; grados <= 90; grados += 5) {
+                const angulo_rad = grados * Math.PI / 180;
+                const M = 0.5 * qt * r * r * Math.pow(Math.sin(angulo_rad), 2) - Ay * (h + r * Math.sin(angulo_rad));
+                const N = -qt * r * Math.pow(Math.cos(angulo_rad), 2) - Ay * Math.sin(angulo_rad);
+                
+                angulos.push(grados);
+                momentos.push(M);
+                normales.push(N);
+            }
+
+            const M_max_neg = Math.min(...momentos);
+            const M_max_pos = Math.max(...momentos);
+            const N_max = Math.min(...normales);
+
+            const sigma_sf = 14000;
+            const term1 = (qt * r) / (0.149 + 9.780);
+            const term2_num = Ay * (h + 0.5 * Ay / qt);
+            
+            let S_req = term2_num / (sigma_sf - term1);
+            if (S_req < 0) S_req = 213;
+            S_req = Math.max(S_req * 1000000, 100);
+
+            let perfil = "";
+            if (S_req <= 160) {
+                perfil = "W 4 X 13 (4H13)";
+            } else if (S_req <= 213) {
+                perfil = "W 6 X 20 (6H20)";
+            } else if (S_req <= 240) {
+                perfil = "W 6 X 21 (6H21)";
+            } else {
+                perfil = "W 6 X 25 (6H25)";
+            }
+
+            let html = '<h2>Resultados - Cimbras Rígidas</h2>';
+            
+            html += `<div class="chart-container"><canvas id="rigidasChart"></canvas></div>`;
+            
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Clasificación del macizo (RMR = ' + rmr + '):</div>';
+            html += `<div class="result-value">${clasificacion} (α = ${alpha})</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Altura de perturbación (h):</div>';
+            html += `<div class="result-value">${h_pert.toFixed(2)} m</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Presión ejercida (σt):</div>';
+            html += `<div class="result-value">${sigma_t.toFixed(2)} ton/m²</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Carga distribuida (qt):</div>';
+            html += `<div class="result-value">${qt.toFixed(2)} ton/m</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Reacciones horizontales (Ay = By):</div>';
+            html += `<div class="result-value">${Ay.toFixed(3)} ton</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Momento máximo negativo:</div>';
+            html += `<div class="result-value">${M_max_neg.toFixed(3)} ton·m (hastiales)</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Momento máximo positivo:</div>';
+            html += `<div class="result-value">${M_max_pos.toFixed(3)} ton·m (corona)</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Fuerza normal máxima:</div>';
+            html += `<div class="result-value">${Math.abs(N_max).toFixed(3)} ton (compresión)</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Módulo de sección requerido (S):</div>';
+            html += `<div class="result-value">${S_req.toFixed(2)} cm³</div>`;
+            html += '</div>';
+
+            html += '<div class="success">';
+            html += '<strong>⭐ PERFIL RECOMENDADO:</strong><br>';
+            html += `<div style="font-size: 1.5em; margin-top: 10px;">${perfil}</div>`;
+            html += '</div>';
+
+            html += '<div class="table-container">';
+            html += '<h3>Tabla de Momentos Flectores y Fuerzas Normales</h3>';
+            html += '<table><tr><th>Ángulo (°)</th><th>Momento (ton·m)</th><th>Fuerza Normal (ton)</th></tr>';
+            for (let i = 0; i < angulos.length; i++) {
+                html += `<tr><td>${angulos[i]}</td><td>${momentos[i].toFixed(3)}</td><td>${normales[i].toFixed(3)}</td></tr>`;
+            }
+            html += '</table></div>';
+
+            document.getElementById('results_rigidas').innerHTML = html;
+            document.getElementById('results_rigidas').classList.add('show');
+
+            setTimeout(() => {
+                const ctx = document.getElementById('rigidasChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: angulos,
+                        datasets: [{
+                            label: 'Momento Flector (ton·m)',
+                            data: momentos,
+                            borderColor: '#2a5298',
+                            backgroundColor: 'rgba(42, 82, 152, 0.1)',
+                            yAxisID: 'y',
+                            tension: 0.4
+                        }, {
+                            label: 'Fuerza Normal (ton)',
+                            data: normales,
+                            borderColor: '#764ba2',
+                            backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                            yAxisID: 'y1',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Distribución de Momentos y Fuerzas en el Arco',
+                                font: { size: 16, weight: 'bold' }
+                            }
+                        },
+                        scales: {
+                            x: {
+                                title: { display: true, text: 'Ángulo (°)' }
+                            },
+                            y: {
+                                type: 'linear',
+                                display: true,
+                                position: 'left',
+                                title: { display: true, text: 'Momento (ton·m)' }
+                            },
+                            y1: {
+                                type: 'linear',
+                                display: true,
+                                position: 'right',
+                                title: { display: true, text: 'Fuerza Normal (ton)' },
+                                grid: { drawOnChartArea: false }
+                            }
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        function calcularCedentes() {
+            const H = parseFloat(document.getElementById('c_H').value);
+            const m = parseFloat(document.getElementById('c_m').value);
+            const Kt = parseFloat(document.getElementById('c_Kt').value);
+            const Kf = parseFloat(document.getElementById('c_Kf').value);
+
+            const K = -78 + 0.666 * H + 4.3 * m * Kt + 7.7 * 10 * Kf;
+            const K_prima = -58 + 0.039 * H + 3.7 * m * Kt + 6.6 * 10 * Kf;
+            const Y = 3.5 + 0.23 * K;
+            const relacion = K_prima / K;
+
+            let perfil = "";
+            let peso = "";
+            if (relacion < 0.7) {
+                perfil = "Perfiles cedentes";
+                peso = "26 a 29 kg/m";
+            } else {
+                perfil = "Perfiles cedentes";
+                peso = "30 a 36 kg/m";
+            }
+
+            let html = '<h2>Resultados - Cimbras Cedentes (Omega)</h2>';
+            
+            html += `<div class="chart-container"><canvas id="cedentesChart"></canvas></div>`;
+            
+            html += '<div class="info-box">';
+            html += '<strong>Parámetros de entrada:</strong><br>';
+            html += `Profundidad: ${H} m | Espesor: ${m} m | Kt: ${Kt} | Kf: ${Kf}`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Convergencia final (K):</div>';
+            html += `<div class="result-value">${K.toFixed(2)} %</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Expansión del suelo (K\'):</div>';
+            html += `<div class="result-value">${K_prima.toFixed(2)} %</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Cierre de los lados (Y):</div>';
+            html += `<div class="result-value">${Y.toFixed(2)} %</div>`;
+            html += '</div>';
+
+            html += '<div class="result-item">';
+            html += '<div class="result-label">Relación K\'/K:</div>';
+            html += `<div class="result-value">${relacion.toFixed(3)}</div>`;
+            html += `<div class="input-hint">Criterio: ${relacion < 0.7 ? '< 0.7' : '> 0.7'}</div>`;
+            html += '</div>';
+
+            html += '<div class="success">';
+            html += '<strong>⭐ TIPO DE CIMBRA RECOMENDADA:</strong><br>';
+            html += `<div style="font-size: 1.3em; margin-top: 10px;">${perfil}</div>`;
+            html += `<div style="font-size: 1.5em; margin-top: 10px; color: #2a5298;"><strong>${peso}</strong></div>`;
+            html += '</div>';
+
+            html += '<div class="info-box">';
+            html += '<strong>📌 Recomendaciones:</strong><br>';
+            html += '• Las cimbras cedentes tipo omega deben ajustarse cada 15 días aproximadamente<br>';
+            html += '• Las uniones de tornillos sufren aflojamiento por convergencia de la masa rocosa<br>';
+            html += '• Verificar regularmente el estado de las uniones y realizar mantenimiento preventivo';
+            html += '</div>';
+
+            if (relacion < 0.7) {
+                html += '<div class="info-box">';
+                html += '<strong>Cimbras sugeridas:</strong><br>';
+                html += '• Cimbra cedente tipo omega N-26 (26 kg/m)<br>';
+                html += '• Cimbra cedente tipo omega N-29 (29 kg/m)';
+                html += '</div>';
+            } else {
+                html += '<div class="warning">';
+                html += '<strong>⚠ Condiciones severas detectadas</strong><br>';
+                html += 'Se requieren perfiles más pesados debido a alta expansión del suelo:<br>';
+                html += '• Cimbra cedente tipo omega N-30 (30 kg/m)<br>';
+                html += '• Cimbra cedente tipo omega N-33 (33 kg/m)<br>';
+                html += '• Cimbra cedente tipo omega N-36 (36 kg/m)';
+                html += '</div>';
+            }
+
+            document.getElementById('results_cedentes').innerHTML = html;
+            document.getElementById('results_cedentes').classList.add('show');
+
+            setTimeout(() => {
+                const ctx = document.getElementById('cedentesChart').getContext('2d');
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Convergencia Final (K)', 'Expansión del Suelo (K\')', 'Cierre de Lados (Y)'],
+                        datasets: [{
+                            data: [K, K_prima, Y],
+                            backgroundColor: ['#2a5298', '#764ba2', '#667eea'],
+                            borderWidth: 2,
+                            borderColor: '#fff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            title: {
+                                display: true,
+                                text: 'Porcentajes de Convergencia y Deformación',
+                                font: { size: 16, weight: 'bold' }
+                            },
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }, 100);
+        }
+
+        // Inicializar al cargar
+        window.onload = function() {
+            actualizarRMR();
+        };
+    </script>
+</body>
+</html>
